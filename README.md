@@ -1,63 +1,48 @@
 # Loom
 
-Loom is a Claude Code and Codex plugin for software development. It organizes investigation, design and implementation around scenarios whose outcomes users can verify.
+Loom is a software development plugin that helps people and agents agree on product behavior and carry that agreement into code and tests. Users can change a design by describing a situation they know. After implementation, they can use the same terms to find who owns a decision, what should happen, and where to check it.
 
 [English](README.md) | [한국어](README.ko.md)
 
-## Install and use
+## Which skill answers which question?
 
-Claude Code:
+| User's question                                | Skill and outcome                                                                                                                                               |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What outcome have I asked for?                 | [work](skills/work/SKILL.md) identifies the completion condition and brings in the skills the request needs.                                                    |
+| Who decides what happens today?                | [understand](skills/understand/SKILL.md) traces the current code and tests to explain responsibilities, flows and invariants, and shows where to revisit them.  |
+| What happened to yesterday's request?          | [diagnose](skills/diagnose/SKILL.md) identifies the observation that distinguishes possible causes and checks it against the incident record or a reproduction. |
+| How does another product handle this?          | [explorer](skills/explorer/SKILL.md) finds evidence in the reference and identifies the conditions for using the approach here.                                 |
+| What should happen when these events coincide? | [architect](skills/architect/SKILL.md) shows the user where the outcomes diverge and checks the agreed responsibilities and flows with TypeScript and TLA+.     |
+| What fails if we break the agreement?          | [implement](skills/implement/SKILL.md) exercises a behavioral test that detects the violation and implements the rule in the code that owns the decision.       |
+| Did we miss a promise or add a constraint?     | [review](skills/review/SKILL.md) tries an implementation that breaks the promise and an alternative that keeps it.                                              |
+| Can I see the decision in terms I know?        | [write](skills/write/SKILL.md) preserves the evidence and conditions in text or diagrams the reader can open in their own environment.                          |
+
+## Where does the agreement live?
+
+During design, record the scenario the user chose, the role that owns the rule, the outcome that must hold, and how someone would observe a violation. Connect the diagrams used for that decision to the models that were checked. If implementation uncovers a new product choice, reopen the affected scenario and continue work that is independent of it.
+
+After implementation, each promise should be identifiable in domain code and behavioral tests. Once the transfer is checked, remove the temporary design material and rerun the product tests. Preserve unresolved scenarios so the decision can be resumed. A model that detects regressions in the actual implementation stays with the tests.
+
+Readers can revisit current behavior through an existing product status view or a scenario test report. When someone has trouble making a decision during actual use, revisit the terms or flow at that point.
+
+## Install and start
+
+**Claude Code**
 
 ```bash
 claude plugin marketplace add grapgrap/loom
 claude plugin install loom@loom-marketplace
 ```
 
-Codex:
+**Codex**
 
 ```bash
 codex plugin marketplace add grapgrap/loom
 codex plugin add loom@loom-marketplace
 ```
 
-Start a new session so the installed skills are available. Invoke `/loom:work` in Claude Code or `$loom:work` in Codex.
+Start a new session and describe the task with `/loom:work` in Claude Code or `$loom:work` in Codex.
 
-## Skills
+### Migrating from 2.x
 
-| Skill                                            | Responsibility                                                                               |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [`$loom:work`](skills/work/SKILL.md)             | Set completion criteria, choose the skills the task needs, and verify the requested outcome. |
-| [`$loom:understand`](skills/understand/SKILL.md) | Trace domain responsibilities and interactions through existing code.                        |
-| [`$loom:diagnose`](skills/diagnose/SKILL.md)     | Reproduce reported symptoms and identify their causes.                                       |
-| [`$loom:explorer`](skills/explorer/SKILL.md)     | Explore products, docs, and code to refine questions and compare approaches.                 |
-| [`$loom:architect`](skills/architect/SKILL.md)   | Agree on designs by checking domain models with TypeScript and flows with TLA+ and TLC.      |
-| [`$loom:implement`](skills/implement/SKILL.md)   | Implement and verify one scenario at a time with Red → Green → Refactor.                     |
-| [`$loom:review`](skills/review/SKILL.md)         | Find missing or unjustified test expectations and trace who makes each decision in the code. |
-| [`$loom:write`](skills/write/SKILL.md)           | Write and edit explanations and documents for their audience.                                |
-
-### How the skills work together
-
-`work` uses the user's completion criteria to choose the next step. When a change calls for a design decision, `architect` helps the user agree on the behavior through prose and diagrams. A user report or a failing test can lead straight to `diagnose`. If the user asks only for reproduction, the result is the conditions they can repeat and what they should observe.
-
-```mermaid
-flowchart TD
-    W[work] -->|Behavior to design| A[architect]
-    W -->|Symptom to investigate| D[diagnose]
-    U[understand] -.->|Existing behavior to preserve| A
-    E[explorer] -.->|When outside findings apply| A
-    A -->|Proposed design and models| R[review]
-    A -->|Agreed behavior to implement| I[implement]
-    D -->|Fix requested and expectation established| I
-    D -->|Product decision needed| A
-    I -->|Tests and observed behavior| R
-    R -.->|Cause of a discrepancy is unclear| D
-    D -.->|Evidence the reviewer requested| R
-    A -.->|Design material for discussion| T[write]
-    R -.->|Review findings| T
-```
-
-`understand` identifies the behavior existing callers rely on. `explorer` checks which assumptions from outside sources matter to the decision. `write` uses the same domain terms to communicate design decisions and review findings. `work` compares the results with the original completion criteria and reports what was verified and which decisions remain open.
-
-## Migrating from 2.x
-
-Update reference research calls from `$loom:explore` to `$loom:explorer`. Start behavior changes with `$loom:work`. Use `$loom:diagnose` to reproduce or investigate a defect. When the user asks for a fix and the existing contract is clear, `$loom:implement` restores that behavior. If the fix needs a new contract or a change in responsibilities, use `$loom:architect` first. Version 3.0 removes the standalone `$loom:verify`, `$loom:coordinate` and `$loom:orchestrate` skills.
+Use `$loom:explorer` for reference research previously handled by `$loom:explore`. Start behavior changes with `$loom:work`. Use `$loom:diagnose` to investigate a defect, `$loom:implement` to restore an existing contract, and `$loom:architect` for a new product decision. Version 3.0 removed the standalone `$loom:verify`, `$loom:coordinate` and `$loom:orchestrate` skills.

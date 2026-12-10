@@ -1,63 +1,48 @@
 # Loom
 
-Loom은 Claude Code와 Codex에서 소프트웨어 작업을 수행하는 플러그인입니다. 사용자가 확인할 수 있는 시나리오를 기준으로 조사하고 설계하며, 구현 결과를 검증합니다.
+Loom은 사람과 에이전트가 제품의 동작을 함께 정하고, 그 약속을 코드와 테스트에 남기도록 돕는 소프트웨어 개발 플러그인입니다. 사용자는 자신이 아는 장면으로 설계를 고칩니다. 구현한 뒤에도 같은 말로 어느 역할이 판단했는지, 무엇이 일어나야 하는지, 어디서 확인할 수 있는지 찾아갈 수 있습니다.
 
 [English](README.md) | [한국어](README.ko.md)
 
-## 설치와 사용
+## 각 스킬에 무엇을 맡기는가
 
-Claude Code:
+| 사용자의 질문                                     | 담당 스킬과 결과                                                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 이 요청은 어디까지 진행하면 되는가?               | [work](skills/work/SKILL.md)가 완료 조건을 정하고 필요한 스킬을 연결합니다.                                                                |
+| 지금은 누가 이 결과를 결정하는가?                 | [understand](skills/understand/SKILL.md)가 현재 코드와 테스트를 따라 책임, 흐름, 불변식과 이를 다시 확인할 위치를 설명합니다.              |
+| 어제 이 요청에는 무슨 일이 있었는가?              | [diagnose](skills/diagnose/SKILL.md)가 가능한 원인을 구별할 관찰을 찾고 해당 요청의 기록이나 재현 결과와 대조합니다.                       |
+| 다른 제품은 이 문제를 어떻게 다뤘는가?            | [explorer](skills/explorer/SKILL.md)가 외부 사례의 근거와 우리 상황에서 적용할 조건을 찾습니다.                                            |
+| 이런 사건이 겹치면 제품은 어떻게 동작해야 하는가? | [architect](skills/architect/SKILL.md)가 선택에 따라 결과가 달라지는 장면을 보여주고, 합의한 책임과 흐름을 TypeScript와 TLA+로 검증합니다. |
+| 합의가 깨졌을 때 무엇이 실패하는가?               | [implement](skills/implement/SKILL.md)가 위반을 드러내는 동작 테스트를 실행하고 규칙을 소유한 코드에서 동작을 구현합니다.                  |
+| 약속이 빠졌거나 정하지 않은 제약이 생겼는가?      | [review](skills/review/SKILL.md)가 약속을 깨는 구현과 약속을 지키는 다른 구현을 대입해 확인합니다.                                         |
+| 이 결정을 내가 이해하는 말로 볼 수 있는가?        | [write](skills/write/SKILL.md)가 근거와 조건을 보존하면서 독자의 환경에서 열 수 있는 글이나 그림으로 전합니다.                             |
+
+## 합의는 어디에 남는가
+
+설계 중에는 사용자가 고른 장면, 규칙을 지킬 주체, 반드시 지켜야 하는 결과와 위반을 알아볼 방법을 기록합니다. 결정에 쓰인 그림을 검증한 모델과 연결합니다. 구현 중 새로운 제품 선택을 만나면 결과가 달라지는 장면만 다시 합의하고, 그 결정과 무관한 작업은 이어갑니다.
+
+구현 후에는 각 약속을 도메인 코드와 동작 테스트에서 찾을 수 있어야 합니다. 이관을 확인하면 임시 설계 자료를 삭제하고 제품 테스트를 다시 실행합니다. 미결 장면은 이어서 결정할 수 있게 보존하고, 실제 구현의 회귀를 잡는 모델은 테스트로 유지합니다.
+
+현재 동작은 제품의 상태 화면이나 시나리오별 검사 결과처럼 다시 열어 볼 수 있는 곳에서 확인합니다. 실제 사용 중 설명만으로 판단하기 어려웠던 장면이 생기면, 그 부분의 용어나 흐름을 고칩니다.
+
+## 설치하고 시작하기
+
+**Claude Code**
 
 ```bash
 claude plugin marketplace add grapgrap/loom
 claude plugin install loom@loom-marketplace
 ```
 
-Codex:
+**Codex**
 
 ```bash
 codex plugin marketplace add grapgrap/loom
 codex plugin add loom@loom-marketplace
 ```
 
-설치한 스킬을 사용할 수 있도록 새 세션을 시작합니다. Claude Code에서는 `/loom:work`, Codex에서는 `$loom:work`로 호출할 수 있습니다.
+새 세션을 열고 Claude Code에서는 `/loom:work`, Codex에서는 `$loom:work`와 함께 하려는 일을 적습니다.
 
-## 스킬
+### 2.x에서 옮기는 경우
 
-| 스킬                                             | 역할                                                                       |
-| ------------------------------------------------ | -------------------------------------------------------------------------- |
-| [`$loom:work`](skills/work/SKILL.md)             | 완료 조건을 정하고 필요한 스킬을 연결해 요청한 결과를 확인합니다.          |
-| [`$loom:understand`](skills/understand/SKILL.md) | 기존 코드에서 도메인의 책임과 협력 흐름을 설명합니다.                      |
-| [`$loom:diagnose`](skills/diagnose/SKILL.md)     | 보고된 증상을 재현하고 근거를 바탕으로 원인을 좁힙니다.                    |
-| [`$loom:explorer`](skills/explorer/SKILL.md)     | 제품·문서·구현 사례로 질문을 좁히고 방법과 적용 조건을 찾습니다.           |
-| [`$loom:architect`](skills/architect/SKILL.md)   | TypeScript로 도메인을, TLA+와 TLC로 흐름을 검증하며 설계를 합의합니다.     |
-| [`$loom:implement`](skills/implement/SKILL.md)   | 시나리오 하나씩 Red → Green → Refactor로 구현하고 검증합니다.              |
-| [`$loom:review`](skills/review/SKILL.md)         | 테스트가 빠뜨리거나 추가한 조건을 찾고 실제 구현의 책임 경계를 확인합니다. |
-| [`$loom:write`](skills/write/SKILL.md)           | 독자와 목적에 맞게 설명과 문서를 작성하고 다듬습니다.                      |
-
-### 스킬은 어떻게 이어지나요?
-
-`work`는 사용자의 완료 조건을 기준으로 다음 작업을 고릅니다. 새 동작을 정하려면 `architect`에서 사용자와 글과 그림을 보며 합의합니다. 사용자 제보나 실패한 테스트의 원인을 묻는 요청은 `diagnose`에서 바로 조사합니다. 재현만 요청했다면 같은 조건에서 다시 확인할 방법과 관찰 결과로 마칩니다.
-
-```mermaid
-flowchart TD
-    W[work] -->|새로 정할 동작| A[architect]
-    W -->|조사할 증상| D[diagnose]
-    U[understand] -.->|보존할 기존 동작| A
-    E[explorer] -.->|외부 사례의 적용 조건| A
-    A -->|설계안과 모델| R[review]
-    A -->|구현할 약속| I[implement]
-    D -->|수정을 맡았고 기대가 분명함| I
-    D -->|제품 동작을 선택해야 함| A
-    I -->|테스트와 실제 동작| R
-    R -.->|관찰된 차이의 원인이 불분명함| D
-    D -.->|리뷰에서 요청한 원인 근거| R
-    A -.->|설계 합의 자료| T[write]
-    R -.->|리뷰 결과| T
-```
-
-`understand`는 기존 사용처가 의존하는 동작을 확인하고, `explorer`는 외부 사례의 어떤 전제가 이번 선택에 영향을 주는지 조사합니다. `write`는 설계와 리뷰의 판단을 같은 업무 용어로 다듬습니다. `work`는 그 결과를 처음의 완료 조건과 대조해 확인한 범위와 남은 결정을 사용자에게 전달합니다.
-
-## 2.x에서 옮기기
-
-레퍼런스 탐색 호출을 `$loom:explore`에서 `$loom:explorer`로 바꾸세요. 동작 변경은 `$loom:work`에서 시작합니다. 결함 재현과 원인 조사는 `$loom:diagnose`가 맡습니다. 수정을 요청했고 기존 계약이 분명하면 `$loom:implement`가 그 동작을 회복합니다. 새 계약이나 책임 변경이 필요하면 먼저 `$loom:architect`로 설계합니다. 3.0은 독립 스킬 `$loom:verify`, `$loom:coordinate`, `$loom:orchestrate`를 제거했습니다.
+외부 사례를 찾는 `$loom:explore`의 새 이름은 `$loom:explorer`입니다. 동작 변경은 `$loom:work`에서 시작합니다. 결함 조사는 `$loom:diagnose`, 기존 계약에 따른 수정은 `$loom:implement`, 새 제품 결정은 `$loom:architect`가 맡습니다. 3.0에서 독립 스킬 `$loom:verify`, `$loom:coordinate`, `$loom:orchestrate`가 제거되었습니다.
