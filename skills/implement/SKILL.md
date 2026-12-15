@@ -5,7 +5,7 @@ description: 기존 계약이나 새 합의에 따른 변경을 구현하고 약
 
 # Implement
 
-[understand](../understand/SKILL.md)에서 확인한 실제 경로와 계약, 진행 중인 [설계 합의](../architect/references/design-artifacts.md)를 대조한다. 사용자가 관찰할 결과를 결정하는 곳과 그 결정을 사용하는 모든 경로를 찾는다. 권한, 기존 응답 형식과 보존할 정보까지 확인한다.
+[understand](../understand/SKILL.md)에서 확인한 실제 경로와 계약을 현재 세션의 [설계 합의](../architect/references/design-artifacts.md)와 대조한다. 사용자가 관찰할 결과를 결정하는 곳과 그 결정을 사용하는 모든 경로를 찾는다. 권한, 기존 응답 형식과 보존할 정보까지 확인한다.
 
 새로운 제품 선택이 필요하면 [architect](../architect/SKILL.md)로 해당 부분만 다룬다. 맡긴 범위에서 독립적으로 구현할 수 있는 부분은 계속한다.
 
