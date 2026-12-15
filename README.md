@@ -28,7 +28,11 @@ Follow an arrow when the next judgment is needed. Each skill returns evidence to
 
 ## What carries over to the next session?
 
-Once you agree to hide late results, the agent updates the temporary model immediately. If visibility of earlier results is still undecided, only that question stays on the agenda. Claude Code and Codex share a [discussion folder](skills/architect/references/design-artifacts.md) on the same machine.
+To drop a discussion, just close the session. Its notes stay in a [session-specific folder](skills/architect/references/design-artifacts.md). A new session skips those notes even if you bring up the same topic.
+
+To resume, use the path Loom shows when it first saves the discussion. For example, ask “Continue the cancellation discussion from `…/grapgrap-shop/session-A/cancel/`.” You can switch between Claude Code and Codex on the same machine. Further changes apply only to a copy in the new session.
+
+Once you agree to hide late results, the agent updates the temporary model immediately. If visibility of earlier results is still undecided, only that question stays on the agenda.
 
 After implementation, the agent checks that late results stay hidden and identifies which check would fail if they reappeared. Code and checks then carry that agreement forward. The agent retires the corresponding temporary material and keeps open questions.
 
