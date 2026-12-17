@@ -1,50 +1,12 @@
 # Loom
 
-Loom is a software development plugin for Claude Code and Codex. It helps people and agents express design decisions in code and tests so the next person can see what was decided, why it matters, and what can change without reading the original conversation.
+Loom is a plugin for designing and building software with agents in Claude Code and Codex. It helps you express what you decided and why in code and tests. The next person can see what to preserve and what can change without reading the original conversation.
 
 [English](README.md) | [한국어](README.ko.md)
 
-## What belongs in code and tests?
-
-Describe what you want to protect in a workflow you know. Loom shows where different choices lead to different outcomes under the same conditions. It puts each decision where someone making the next change will need it.
-
-- **Code** shows who makes a decision and how others use it. Consistent terms and self-explanatory interfaces help callers anticipate inputs, results, failures and changes in state.
-- **Tests** connect a purpose to the conditions and results that matter. Loom checks that a violation causes a failure and that other implementations can still satisfy the contract.
-- **Review** compares the intent a reader can recover from code and tests with the original agreement. It distinguishes settled decisions, open questions and what the checks actually cover.
-
-## How do I ask for work?
-
-Tell `work` what you need. It brings in the relevant skills. An investigation ends with evidence about the incident and the limits of that evidence. A request for tests alone leaves product code untouched and reports any discrepancy the tests reveal. An implementation request includes checking the changed behavior and affected callers.
-
-```mermaid
-flowchart TD
-  W[work · scope and outcome] --> U[understand · behavior and contracts]
-  U -->|incident| D[diagnose · cause and evidence]
-  U -->|new choice| A[architect · purpose and responsibilities]
-  D -->|open expectation| A
-  U -->|existing contract| I[implement · change the product or write tests]
-  D -->|requested fix| I
-  A -->|build requested| I
-  I --> R[review · compare intent and checks]
-  R -->|gap or extra restriction| I
-  W -. knowledge gap .-> E[explorer · precedents and fit]
-  W -. help a decision .-> V[visualize · compare or try]
-  W -. reach readers .-> T[write · standalone document]
-```
-
-Design proposals and other documents use the same terms and decision criteria. Readers get the context and evidence needed to follow the argument in the text, with links for further investigation.
-
-## What carries over to the next session?
-
-As you reach decisions, Loom updates a temporary model in a [session-specific folder](skills/architect/SKILL.md#논의-폴더). Only open questions stay on the agenda. To pause a discussion, close the session.
-
-A new session leaves earlier discussions alone. To resume, specify the folder path Loom shared when it first saved the discussion, or give the session ID and topic. You can switch between Claude Code and Codex on the same machine. Subsequent changes apply only to the copy in the new session.
-
-After implementation, Loom retires temporary material for decisions that can be recovered and checked in the product. It keeps open questions and any models still needed. See [where to find discussion materials](skills/architect/references/design-artifacts.md) for details.
-
-[work](skills/work/SKILL.md) · [understand](skills/understand/SKILL.md) · [diagnose](skills/diagnose/SKILL.md) · [architect](skills/architect/SKILL.md) · [implement](skills/implement/SKILL.md) · [review](skills/review/SKILL.md) · [explorer](skills/explorer/SKILL.md) · [visualize](skills/visualize/SKILL.md) · [write](skills/write/SKILL.md)
-
 ## Install and start
+
+Run the commands for your tool, then open a new session.
 
 **Claude Code**
 
@@ -60,8 +22,58 @@ codex plugin marketplace add grapgrap/loom
 codex plugin add loom@loom-marketplace
 ```
 
-Start a new session and describe the task with `/loom:work` in Claude Code or `$loom:work` in Codex.
+Start with `/loom:work` in Claude Code or `$loom:work` in Codex. Describe the outcome you want and how far to take the work. [work](skills/work/SKILL.md) selects the skills your request needs.
 
-### Migrating from 2.x
+## What can I ask Loom to do?
 
-Use `$loom:explorer` for reference research previously handled by `$loom:explore`. Start behavior changes with `$loom:work`. Use `$loom:diagnose` to investigate a defect, `$loom:implement` to restore an existing contract, and `$loom:architect` for a new product decision. Version 3.0 removed the standalone `$loom:verify`, `$loom:coordinate` and `$loom:orchestrate` skills.
+| Task                                                   | What Loom does                                                                                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [Explain current behavior](skills/understand/SKILL.md) | Follows a real workflow to explain what terms mean and which guarantees matter at each step.                                          |
+| [Investigate an incident](skills/diagnose/SKILL.md)    | Shows what the evidence from that incident establishes and what still needs investigation.                                            |
+| [Design a change](skills/architect/SKILL.md)           | Shows where choices lead to different outcomes under the same conditions. Checks the agreed behavior and responsibilities in a model. |
+| [Write tests](skills/implement/SKILL.md)               | Leaves product code untouched and reports any gaps the tests reveal between expected and actual behavior.                             |
+| [Implement a change](skills/implement/SKILL.md)        | Implements the agreed behavior and checks the changed paths and affected callers.                                                     |
+| [Review code and tests](skills/review/SKILL.md)        | Compares the intent a reader can infer with the original agreement. A review-only request ends with findings and evidence.            |
+| [Research prior work](skills/explorer/SKILL.md)        | Compares the requirements and costs of adopting approaches that have worked elsewhere.                                                |
+| [Visualize a decision](skills/visualize/SKILL.md)      | Uses diagrams, tables or a working prototype to help you compare the effects of each choice.                                          |
+| [Write or edit a document](skills/write/SKILL.md)      | Gives readers the context and evidence they need to decide, with links for anyone who wants to investigate further.                   |
+
+## What belongs in code and tests?
+
+- **Code** shows who makes each decision and how others use the result. Loom uses a consistent term for each concept. When designing an interface, it writes the calling code first to see whether names and types convey the required inputs, possible failures and what changes on success.
+- **Tests** connect the purpose you describe with the conditions and outcomes that matter. Loom checks that the tests catch violations and allow different implementations that honor the same contract.
+- **Review** starts with the public interface. What can callers safely do once they receive a result? Loom compares that expectation with actual behavior and distinguishes settled decisions, open questions and what the checks cover.
+
+<details>
+<summary>How do the skills work together?</summary>
+
+```mermaid
+flowchart TD
+  W[work · scope and outcome] --> U[understand · current behavior and contracts]
+  U -->|incident| D[diagnose · cause and evidence]
+  U -->|new choice| A[architect · purpose and responsibilities]
+  D -->|expected behavior undecided| A
+  U -->|existing contract| I[implement · change the product or write tests]
+  D -->|fix requested| I
+  A -->|implementation requested| I
+  W -->|review requested| R[review · compare intent and behavior]
+  I --> R
+  R -->|fix within scope| I
+  W -. external evidence .-> E[explorer · prior work and applicability]
+  W -. comparison .-> V[visualize · diagrams and prototypes]
+  W -. document .-> T[write · drafting and editing]
+```
+
+</details>
+
+## How do I resume a discussion?
+
+As you reach decisions, Loom updates a temporary model in a [session-specific folder](skills/architect/SKILL.md#논의-폴더). Only open questions stay on the agenda (`agenda.md`). To pause, close the session.
+
+Loom won’t read earlier discussions automatically in a new session. To resume, give Loom the **folder path** it shared when it first saved the discussion, or the **session ID and topic**. You can switch between Claude Code and Codex on the same machine. Subsequent changes apply only to the copy in the new session.
+
+After implementation, Loom checks that the code and tests explain each decision and that violations are detectable. It removes temporary material only for decisions that meet both conditions. It keeps open questions and any models still needed. See [where to find discussion materials](skills/architect/references/design-artifacts.md) for details.
+
+## Migrating from 2.x
+
+Use `$loom:explorer` for research previously handled by `$loom:explore`. Start behavior changes with `$loom:work`. Use `$loom:diagnose` to investigate a defect, `$loom:implement` to restore an existing contract, and `$loom:architect` for a new product decision. Version 3.0 removed the standalone `$loom:verify`, `$loom:coordinate` and `$loom:orchestrate` skills.
