@@ -17,4 +17,4 @@ description: 실제로 발생한 문제의 원인을 조사한다. 같은 증상
 
 정상 흐름에서 처음 벗어났다고 확인한 지점부터 사용자가 결과를 보기까지의 과정을 설명한다. 원인을 하나로 좁힐 수 없으면 남은 후보와 이를 구별할 관찰을 제시한다. 여러 단계가 얽혀 있으면 [visualize](../visualize/SKILL.md)로 관찰과 추정을 구분해 보여준다.
 
-조사만 맡았다면 근거와 한계를 전달하고 마친다. 수정까지 맡았다면 어떤 계약을 어겼는지 분명한 부분은 [implement](../implement/SKILL.md)에서 고친다. 기대 동작을 새로 정해야 할 부분은 [architect](../architect/SKILL.md)에서 다룬다.
+조사만 맡았다면 근거와 한계를 전달하고 마친다. 수정까지 맡았다면 어긴 계약과 복구 방법이 분명한 부분은 [implement](../implement/SKILL.md)에서 고친다. 기대 동작이나 책임을 다시 정해야 하면 [architect](../architect/SKILL.md)로, 여러 경로를 어떻게 전환할지 선택해야 하면 [evolve](../evolve/SKILL.md)로 이어간다.
