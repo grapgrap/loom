@@ -22,7 +22,7 @@ codex plugin marketplace add grapgrap/loom
 codex plugin add loom@loom-marketplace
 ```
 
-Start with `/loom:work` in Claude Code or `$loom:work` in Codex. [work](skills/work/SKILL.md) runs the skills your request needs. Ask “Why did the result appear after cancellation?” and Loom stops after explaining the cause. Ask “Find the cause and fix it” and Loom continues through the fix, verification and review.
+Start with `/loom:work` in Claude Code or `$loom:work` in Codex. [work](skills/work/SKILL.md) establishes the scope and what counts as done. The agent chooses what to do next based on what it has learned and what you’ve agreed to. Ask “Why did the result appear after cancellation?” and Loom stops after explaining the cause. Ask “Find the cause and fix it” and Loom continues through the fix, verification and review.
 
 ## What can I ask Loom to do?
 
@@ -46,7 +46,9 @@ Ask “Who should decide whether an order can be cancelled?” and `architect` c
 
 Ask “We can only ship the web version this time. What can we change while keeping the app and web results consistent?” and `evolve` traces how both paths decide today. It looks for orders where a web-only change would give different results and explains the costs of options that keep the existing app working. Product code stays untouched if you only ask for a proposal.
 
-When existing contracts and conventions already settle the fix, Loom goes straight to implementation. If a new constraint emerges, it revisits only the decisions that depend on it.
+When you ask for a refactor, Loom first shows which components it proposes to add, change or remove and how responsibilities and dependencies would shift. It compares the costs of open structural choices and asks you to decide before changing the affected code. It won’t ask you to repeat a decision you’ve made or explicitly delegated.
+
+When you request a fix and existing contracts and conventions settle how to make it, Loom can apply it directly. If a new constraint emerges, it revisits only the decisions that depend on it.
 
 ## What belongs in code and tests?
 
@@ -55,30 +57,17 @@ When existing contracts and conventions already settle the fix, Loom goes straig
 - **Review** compares the design a new reader can infer from code and tests with what you agreed to change this time. Loom asks what guarantee would be lost by removing a new type or conversion, and checks whether the combined changes duplicate a decision.
 
 <details>
-<summary>How do the skills work together?</summary>
+<summary>How does the agent choose what to do next?</summary>
 
 ```mermaid
 flowchart TD
-  W[work · scope and outcome] --> U[understand · current behavior and contracts]
-  U -->|incident| D[diagnose · cause and evidence]
-  W -->|new system| A[architect · goals and responsibilities]
-  U -->|open design question| A
-  U -->|improve existing structure| C[evolve · scope and costs]
-  A -->|adapt existing code| C
-  C -->|revisit goal| A
-  D -->|expected behavior undecided| A
-  U -->|straightforward fix| I[implement · change the product or write tests]
-  D -->|known fix| I
-  A -->|ready to implement| I
-  C -->|implementation requested| I
-  I -->|revisit transition| C
-  W -->|review requested| R[review · compare intent and behavior]
-  W -->|design needs consolidation| Tidy[tidy · consolidate definitions and surface open decisions]
-  I -->|part and whole| R
-  R -->|fix or next part| I
-  W -. external evidence .-> E[explorer · prior work and applicability]
-  W -. comparison .-> V[visualize · diagrams and prototypes]
-  W -. document .-> T[write · drafting and editing]
+  W[work · scope and expected outcome] --> Q{Has the agent verified the requested outcome?}
+  Q -->|Yes| R[Report the result and verification limits]
+  Q -->|No| D{Does the remaining work need your decision?}
+  D -->|Yes| A[Show the options and their effects and ask you to decide]
+  A -->|Decision received| Q
+  D -->|No| S[Agent selects and runs the skill it needs]
+  S -->|Check result| Q
 ```
 
 </details>
