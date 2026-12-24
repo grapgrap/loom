@@ -1,6 +1,6 @@
 {
   "name": "loom",
-  "version": "3.15.0",
+  "version": "3.16.0",
   "description": "사용자와 설계 의도를 확인하고, 다음 변경에서도 판단을 이어갈 수 있도록 결정의 이유와 기준을 코드와 테스트에 남깁니다.",
   "author": {
     "name": "grapgrap",
