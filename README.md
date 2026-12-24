@@ -24,6 +24,12 @@ codex plugin add loom@loom-marketplace
 
 Start with `/loom:work` in Claude Code or `$loom:work` in Codex. [work](skills/work/SKILL.md) establishes the scope and what counts as done. The agent chooses what to do next based on what it has learned and what you’ve agreed to. Ask “Why did the result appear after cancellation?” and Loom stops after explaining the cause. Ask “Find the cause and fix it” and Loom continues through the fix, verification and review.
 
+## Choose a response style in Claude Code
+
+In the Claude Code terminal, open `/config` and select `loom:Loom` under **Output style** to use the [Loom response style](output-styles/loom.md). Installing the plugin leaves your current style in place.
+
+Loom spells out assumptions that could change the conclusion and names options so you can follow a recommendation without scrolling back to a numbered list. For standalone documents, the [writing skill](skills/write/SKILL.md) is available in both Claude Code and Codex.
+
 ## What can I ask Loom to do?
 
 | Task                                                        | What Loom does                                                                                                             |

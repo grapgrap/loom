@@ -24,6 +24,12 @@ codex plugin add loom@loom-marketplace
 
 Claude Code에서는 `/loom:work`, Codex에서는 `$loom:work`로 시작하세요. [work](skills/work/SKILL.md)에서 요청 범위와 완료 조건을 정합니다. 에이전트는 지금까지 확인한 결과와 합의를 바탕으로 다음에 무엇을 할지 판단합니다. 예를 들어 “취소 후에도 결과가 보인 이유만 알려 주세요”라고 하면 원인 조사에서 마칩니다. “원인을 찾아 고쳐 주세요”라고 하면 수정과 검증, 변경 검토까지 이어갑니다.
 
+## Claude Code에서 답변 스타일 선택하기
+
+Claude Code 터미널에서 `/config`를 열고 **Output style**에서 `loom:Loom`을 선택하면 [Loom 답변 스타일](output-styles/loom.md)을 사용할 수 있습니다. 플러그인을 설치해도 기존 스타일은 그대로 유지됩니다.
+
+Loom은 결론을 바꿀 수 있는 전제를 답변에 밝히고, 앞선 목록을 다시 찾지 않아도 되도록 선택지를 이름으로 부릅니다. 별도의 문서나 안내문을 작성하고 다듬을 때는 Claude Code와 Codex 모두 [글쓰기 스킬](skills/write/SKILL.md)을 사용할 수 있습니다.
+
 ## 어디까지 맡길 수 있나요?
 
 | 맡긴 일                                      | Loom이 하는 일                                                                                         |
