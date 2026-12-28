@@ -90,7 +90,9 @@ When rules are duplicated or agreements conflict across the design, Loom can run
 
 Loom stores temporary models and verification settings in a [session-specific folder](skills/architect/SKILL.md#논의-폴더). To pause, close the session.
 
-Loom won’t read earlier discussions automatically in a new session. To resume, give Loom the **folder path** it shared when it first saved the discussion, or the **session ID and topic**. You can switch between Claude Code and Codex on the same machine. Subsequent changes apply only to the copy in the new session.
+Loom won’t read earlier discussions automatically in a new session. To resume, give Loom the **folder path** it shared when it first saved the discussion, or the **session ID and topic**. You can switch between Claude Code and Codex on the same machine.
+
+Reading a discussion doesn’t create a copy. The first time you ask Loom to edit the design, it creates a copy in the current session and shares its path. Even if you specify the original again, Loom uses the copy for subsequent questions and edits in that session. The original stays unchanged.
 
 After implementation, Loom checks that the code and tests explain each decision and that violations are detectable. It removes temporary material only for decisions that meet both conditions. It keeps models and verification settings the remaining design still depends on. See [where to find discussion materials](skills/architect/references/design-artifacts.md) for details.
 
