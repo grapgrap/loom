@@ -1,6 +1,6 @@
 {
   "name": "loom-marketplace",
-  "description": "Loom outcome-driven development plugin for Claude Code and Codex.",
+  "description": "Collaborative domain modeling and verification for Claude Code and Codex.",
   "interface": {
     "displayName": "Loom"
   },
@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "loom",
-      "description": "사용자와 설계 의도를 확인하고, 다음 변경에서도 판단을 이어갈 수 있도록 결정의 이유와 기준을 코드와 테스트에 남깁니다.",
+      "description": "사용자와 함께 구체적인 장면에서 제품의 동작과 책임을 정하고, 설계 모델과 실제 제품이 합의한 결과를 보장하는지 확인합니다.",
       "source": "./",
       "policy": {
         "installation": "AVAILABLE",
