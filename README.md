@@ -1,6 +1,6 @@
 # Loom
 
-Loom is a plugin for designing and building software with agents in Claude Code and Codex. It helps you express what you decided and why in code and tests. The next person can see what to preserve and what can change without reading the original conversation.
+Loom is a plugin for Claude Code and Codex. It helps you and an agent work out how your product should behave and who is responsible for each decision. You explore concrete scenarios together, then check the design and the running product against what you agreed.
 
 [English](README.md) | [한국어](README.ko.md)
 
@@ -22,79 +22,71 @@ codex plugin marketplace add grapgrap/loom
 codex plugin add loom@loom-marketplace
 ```
 
-Start with `/loom:work` in Claude Code or `$loom:work` in Codex. [work](skills/work/SKILL.md) establishes the scope and what counts as done. The agent chooses what to do next based on what it has learned and what you’ve agreed to. Ask “Why did the result appear after cancellation?” and Loom stops after explaining the cause. Ask “Find the cause and fix it” and Loom continues through the fix, verification and review.
+Start with `/loom:work` in Claude Code or `$loom:work` in Codex. Ask “Why did I see an email delivery result after cancellation?” and Loom explains what the records establish. Ask “Find and fix the bug that lets new emails go out after cancellation” and the request includes a fix, verification and review.
 
-## Choose a response style in Claude Code
+## When does Loom need your judgment?
 
-In the Claude Code terminal, open `/config` and select `loom:Loom` under **Output style** to use the [Loom response style](output-styles/loom.md). Installing the plugin leaves your current style in place.
+> Once I archive a conversation, nobody should be able to post a new question.
 
-Loom spells out assumptions that could change the conclusion and names options so you can follow a recommendation without scrolling back to a numbered list. For standalone documents, the [writing skill](skills/write/SKILL.md) is available in both Claude Code and Codex.
+Loom first shows how it understands your goal. Suppose you start typing a question on one device and archive the conversation on another. You try to post the question after archiving finishes. Loom expects the post to be rejected. You can correct that interpretation before building on it.
 
-## What can I ask Loom to do?
+Now suppose **a reply is already being sent** when you archive the conversation. Blocking new questions leaves the fate of that reply open.
 
-| Task                                                        | What Loom does                                                                                                             |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [Understand the current design](skills/understand/SKILL.md) | Traces real workflows and compares similar code to distinguish caller guarantees from project conventions.                 |
-| [Investigate an incident](skills/diagnose/SKILL.md)         | Shows what the evidence from that incident establishes and what still needs investigation.                                 |
-| [Design the target](skills/architect/SKILL.md)              | Works from your goal to define roles and relationships, then tests their guarantees against new cases and counterexamples. |
-| [Evolve an existing system](skills/evolve/SKILL.md)         | Compares what to keep or change, the costs of each option, how far to go this time and what to verify first.               |
-| [Tidy the design](skills/tidy/SKILL.md)                     | Consolidates duplicate definitions across the design and reports conflicts and open decisions.                             |
-| [Write tests](skills/implement/SKILL.md)                    | Leaves product code untouched and reports any gaps the tests reveal between expected and actual behavior.                  |
-| [Implement a change](skills/implement/SKILL.md)             | Connects a core workflow first and rechecks affected callers as each part takes shape.                                     |
-| [Review code and tests](skills/review/SKILL.md)             | Compares the intent a reader can infer with the original agreement. A review-only request ends with findings and evidence. |
-| [Research prior work](skills/explorer/SKILL.md)             | Compares the requirements and costs of adopting approaches that have worked elsewhere.                                     |
-| [Visualize a decision](skills/visualize/SKILL.md)           | Uses diagrams, tables or a working prototype to help you compare the effects of each choice.                               |
-| [Write or edit a document](skills/write/SKILL.md)           | Gives readers the context and evidence they need to decide, with links for anyone who wants to investigate further.        |
+| What happens on archive | What the user experiences                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| Let the reply finish    | The user receives the whole reply. The conversation can still change after archiving.     |
+| Stop delivery           | The conversation stays as it was at archive time. The user may miss the end of the reply. |
 
-## How does the target design relate to this change?
+Loom shows where outcomes differ and asks about one choice at a time before relying on it. “Keep exploring” invites more scenarios. If you have already agreed that replies must finish, Loom checks for interrupted delivery.
 
-Ask “Who should decide whether an order can be cancelled?” and `architect` compares cancelling the same order on the web and in the app. If you agree that the order decides and each screen uses the result, the same principle applies when you add a bulk cancellation screen.
+To [turn a goal into rules](skills/architect/SKILL.md#목적에서-규칙까지), Loom tests expectations against scenarios, identifies each role’s responsibilities and works out what must always hold. The existing implementation reveals constraints. Loom leaves the choice of product technology open.
 
-Ask “We can only ship the web version this time. What can we change while keeping the app and web results consistent?” and `evolve` traces how both paths decide today. It looks for orders where a web-only change would give different results and explains the costs of options that keep the existing app working. Product code stays untouched if you only ask for a proposal.
+## How do I use a previous discussion?
 
-When you ask for a refactor, Loom first shows which components it proposes to add, change or remove and how responsibilities and dependencies would shift. It compares the costs of open structural choices and asks you to decide before changing the affected code. It won’t ask you to repeat a decision you’ve made or explicitly delegated.
+Each discussion belongs to its session. When you work on another aspect of the same system in that session, Loom adds decisions and counterexamples to the existing model. A new session starts without automatically importing earlier discussions or delegated decisions.
 
-When you request a fix and existing contracts and conventions settle how to make it, Loom can apply it directly. If a new constraint emerges, it revisits only the decisions that depend on it.
+| Try this in a new session                                                                               | What Loom does                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| “Our direction has changed. Let’s start over with the purpose of archiving.”                            | Starts from your current goal.                                                                                                                                                     |
+| “Look up why we allowed reading archived conversations in the inbox discussion.”                        | Searches the current project by topic. If several discussions match, Loom shows how they differ and asks which one you meant. A lookup leaves files untouched.                     |
+| “Build on that model. Keep the ban on new questions and reopen the decision about replies in progress.” | Copies the model and required verification settings into this session. Only decisions you choose to keep carry over. Open questions stay visible. Further edits use the same copy. |
 
-## What belongs in code and tests?
+You can also give Loom the folder path or the session ID and topic. Earlier conversations and models are the first sources Loom consults for context when available. Loom does not automatically save transcripts. The original stays intact, and models and verification settings remain available after implementation and review.
 
-- **Code** shows who makes each decision and how others use the result. Loom uses a consistent term for each concept. When designing an interface, it writes the calling code first to see whether names and types convey the required inputs, possible failures and what changes on success.
-- **Tests** connect the purpose you describe with the conditions and outcomes that matter. Loom checks that the tests catch violations and allow different implementations that honor the same contract.
-- **Review** compares the design a new reader can infer from code and tests with what you agreed to change this time. Loom asks what guarantee would be lost by removing a new type or conversion, and checks whether the combined changes duplicate a decision.
+[Find discussion materials](skills/architect/references/design-artifacts.md) · [Resume a discussion](skills/work/SKILL.md#어디서-이어갈-것인가)
 
-<details>
-<summary>How does the agent choose what to do next?</summary>
+## How does Loom check the design and the product?
 
-```mermaid
-flowchart TD
-  W[work · scope and expected outcome] --> Q{Has the agent verified the requested outcome?}
-  Q -->|Yes| R[Report the result and verification limits]
-  Q -->|No| D{Does the remaining work need your decision?}
-  D -->|Yes| A[Show the options and their effects and ask you to decide]
-  A -->|Decision received| Q
-  D -->|No| S[Agent selects and runs the skill it needs]
-  S -->|Check result| Q
-```
+- **Design.** Try allowed and forbidden actions in the same model. TypeScript can check inputs, outcomes and who can call an operation. TLA+ can check event order and intermediate states. An assumption remains open even when checks pass.
+- **Changes.** Compare the current and target behavior in the same scenario. For example, if you update the web client first, can the existing app still uphold the same guarantee? A request for tests alone leaves product code untouched.
+- **Review.** Look for decisions outside the agreement and for missing behavior or responsibilities. Code and tests can agree on the same wrong result, so Loom compares each with the agreement separately.
 
-</details>
+## Which skill should I use?
 
-## How does Loom handle several design decisions?
+[work](skills/work/SKILL.md) identifies the scope, surfaces decisions that need your input and connects the skills needed for your request. You can also call each skill directly.
 
-When you design one system in a session, Loom builds on the same model as you move between questions. To change a cancellation label, Loom can focus on how the UI displays a given state. To decide when the UI can show “Cancelled,” it follows the interaction from the worker acknowledging the request to confirming that work has stopped.
+| Task                                                                   | Skill                                    |
+| ---------------------------------------------------------------------- | ---------------------------------------- |
+| Trace current behavior and the contracts other roles rely on           | [understand](skills/understand/SKILL.md) |
+| Investigate a specific incident and distinguish possible causes        | [diagnose](skills/diagnose/SKILL.md)     |
+| Compare examples from other products or methods and their assumptions  | [explorer](skills/explorer/SKILL.md)     |
+| Turn goals into responsibilities and rules, then check them in a model | [architect](skills/architect/SKILL.md)   |
+| Check consistency and identify open decisions across the design        | [tidy](skills/tidy/SKILL.md)             |
+| Decide how far to go and what to preserve during a transition          | [evolve](skills/evolve/SKILL.md)         |
+| Implement agreed behavior, fix a defect or write tests                 | [implement](skills/implement/SKILL.md)   |
+| Compare product behavior and tests with the agreement                  | [review](skills/review/SKILL.md)         |
+| Compare scenarios with tables, diagrams or prototypes                  | [visualize](skills/visualize/SKILL.md)   |
+| Draft, summarize, edit or review a document that stands on its own     | [write](skills/write/SKILL.md)           |
 
-Loom updates the model as you settle each part of a decision. It marks open questions where they arise and keeps assumptions used to explore alternatives distinct from agreed behavior. When you finish a topic, Loom checks which decisions remain.
+## Get an explanation or write for another reader
 
-When rules are duplicated or agreements conflict across the design, Loom can run `tidy` to consolidate equivalent definitions and report conflicts and open questions. You can also invoke it directly with `$loom:tidy` in Codex or `/loom:tidy` in Claude Code. Ask “Just show me the open questions” to leave the files unchanged.
+The [Loom response style](output-styles/loom.md) keeps the terms you use and explains what the evidence shows. For example, if you ask “Does a missing acknowledgment mean delivery failed?” you might get this reply.
 
-## How do I resume a discussion?
+> We can’t tell from that alone. An **acknowledgment** is the server’s reply confirming receipt. The request may have reached the server even if the reply never arrived.
 
-Loom stores temporary models and verification settings in a [session-specific folder](skills/architect/SKILL.md#논의-폴더). To pause, close the session.
+In the Claude Code terminal, open `/config` and select `loom:Loom` under **Output style**. Installing the plugin leaves your current style in place.
 
-Loom won’t read earlier discussions automatically in a new session. To resume, give Loom the **folder path** it shared when it first saved the discussion, or the **session ID and topic**. You can switch between Claude Code and Codex on the same machine.
-
-Reading a discussion doesn’t create a copy. The first time you ask Loom to edit the design, it creates a copy in the current session and shares its path. Even if you specify the original again, Loom uses the copy for subsequent questions and edits in that session. The original stays unchanged.
-
-After implementation, Loom checks that the code and tests explain each decision and that violations are detectable. It removes temporary material only for decisions that meet both conditions. It keeps models and verification settings the remaining design still depends on. See [where to find discussion materials](skills/architect/references/design-artifacts.md) for details.
+For a document someone else will read, use `/loom:write` in Claude Code or `$loom:write` in Codex. The skill works independently of the response style. See how the same incident leads to different openings in [a developer issue and a user notice](skills/write/references/framing.md). When editing, Loom [checks the revision against the source](skills/write/references/clarity.md) to preserve the author’s position and the limits of the evidence.
 
 ## Migrating from 2.x
 
